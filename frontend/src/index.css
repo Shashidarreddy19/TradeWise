@@ -661,12 +661,17 @@
 }
 
 /* Input icon positioning - ensure icons stay visible */
-.input-claude + svg,
-.input-premium + svg,
-input[class*="input-"] ~ svg,
-.relative > svg[class*="absolute"] {
-  pointer-events: none;
+/* Target SVG icons that come before inputs in relative containers */
+.relative > svg {
+  position: relative;
   z-index: 2;
+  pointer-events: none;
+}
+
+/* Ensure inputs don't cover icons */
+.relative > input {
+  position: relative;
+  z-index: 1;
 }
 
 /* Explicit padding overrides for input icon positioning */

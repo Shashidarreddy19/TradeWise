@@ -130,6 +130,13 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
       return;
     }
     
+    // Validate tracking reference format (should start with TW- or similar pattern)
+    const trackingPattern = /^TW-[A-Z]{3}-\d{6}$/;
+    if (!trackingPattern.test(trackingRefInput.trim())) {
+      if (addToast) addToast('Invalid tracking reference format. Expected format: TW-PLN-XXXXXX', 'error');
+      return;
+    }
+    
     try {
       const res = await logisticsApi.trackShipment(trackingRefInput.trim());
       setTrackingData(res.data);

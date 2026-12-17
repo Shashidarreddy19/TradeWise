@@ -1,0 +1,41 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "issue": "CSS icon z-index selectors don't match actual DOM structure. Icons are positioned before inputs in a relative parent container, but CSS targets wrong selectors (.input-claude + svg won't match SVG that comes BEFORE input). Icons will still disappear during text entry.",
+      "location": "frontend/src/index.css:663-670"
+    },
+    {
+      "severity": "HIGH",
+      "issue": "Backend missing @DecimalMin validation for weightPerUnitKg. Frontend enforces minimum 0.01 kg but backend accepts any BigDecimal including negative/zero values. Direct API calls can submit invalid weights causing calculation errors.",
+      "location": "backend/src/main/java/com/trade/dto/shipment/ShipmentPlanRequest.java:33"
+    },
+    {
+      "severity": "HIGH",
+      "issue": "Backend missing @Size validation for productName minimum length. Frontend enforces 3 characters minimum but backend only validates @NotBlank, allowing 1-2 character garbage product names through direct API calls.",
+      "location": "backend/src/main/java/com/trade/dto/shipment/ShipmentPlanRequest.java:17"
+    },
+    {
+      "severity": "HIGH",
+      "issue": "Backend missing @Pattern validation for hsCode format. Frontend enforces minimum 4 characters but backend accepts any string including 'A', '###', allowing invalid HS codes that break tariff classification and customs documentation.",
+      "location": "backend/src/main/java/com/trade/dto/shipment/ShipmentPlanRequest.java:14"
+    },
+    {
+      "severity": "HIGH",
+      "issue": "Backend missing @Size validation for originLocation minimum length. Frontend enforces 5 characters minimum but backend only validates @NotBlank, allowing vague 1-4 character locations like 'NYC' that are insufficient for logistics routing.",
+      "location": "backend/src/main/java/com/trade/dto/shipment/ShipmentPlanRequest.java:20"
+    },
+    {
+      "severity": "MEDIUM",
+      "issue": "Tracking search accepts any string format without validation. Backend defaults to mock data for any reference. Should validate tracking reference format (e.g., must match pattern like 'TW-PLN-XXXXXX') before API call to prevent confusing mock data responses.",
+      "location": "frontend/src/pages/exporter/LogisticsPlannerView.jsx:127-138"
+    },
+    {
+      "severity": "MEDIUM",
+      "issue": "Registration form icons use same DOM structure as logistics planner (SVG before input in relative container). Since CSS fix targets wrong selectors, registration icons will also disappear during text entry, failing the requirement for all input fields.",
+      "location": "frontend/src/pages/Register.jsx:489"
+    }
+  ],
+  "reviewDoc": "d:\\MAJOR PROJECT\\.agents\\tasks\\fix-validation\\review.md"
+}
