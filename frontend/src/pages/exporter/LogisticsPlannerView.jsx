@@ -11,16 +11,16 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
   // 4 Core Workflow Stages
   const [activeTab, setActiveTab] = useState('setup'); // 'setup', 'modes', 'costs', 'journey'
 
-  // Form State
+  // Form State - Start with empty/minimal data to force user input
   const [formData, setFormData] = useState({
-    hsCode: '0910.30',
-    productName: 'Turmeric Powder (Standard Export Grade)',
-    originLocation: 'Nashik, Maharashtra, India',
+    hsCode: '',
+    productName: '',
+    originLocation: '',
     destinationCountry: 'Germany',
-    destinationCity: 'Hamburg',
-    pickupAddress: 'Plot 42, MIDC Industrial Area, Nashik - 422007',
+    destinationCity: '',
+    pickupAddress: '',
     incoterm: 'CIF',
-    quantity: 5000,
+    quantity: 1,
     weightPerUnitKg: 0.5,
     lengthCm: 25,
     widthCm: 20,
@@ -36,13 +36,11 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
   const [planResult, setPlanResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [trackingData, setTrackingData] = useState(null);
-  const [trackingRefInput, setTrackingRefInput] = useState('TW-PLN-847291');
+  const [trackingRefInput, setTrackingRefInput] = useState('');
   const [isSavingPlan, setIsSavingPlan] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
 
-  // Initialize and calculate on load
-  useEffect(() => {
-    handleCalculatePlan();
-  }, []);
+  // Remove automatic calculation on mount - user must enter data first
 
   // When user picks a catalog product, auto-fill parameters
   const handleSelectProduct = (productName) => {
@@ -58,19 +56,56 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
     }
   };
 
+  // Validate form data before calculation
+  const validateFormData = () => {
+    const errors = {};
+    
+    if (!formData.productName || formData.productName.trim().length < 3) {
+      errors.productName = 'Product description is required (minimum 3 characters)';
+    }
+    
+    if (!formData.hsCode || formData.hsCode.trim().length < 4) {
+      errors.hsCode = 'Valid HS Code is required (e.g., 0910.30)';
+    }
+    
+    if (!formData.originLocation || formData.originLocation.trim().length < 5) {
+      errors.originLocation = 'Origin location is required';
+    }
+    
+    if (!formData.destinationCountry) {
+      errors.destinationCountry = 'Destination country is required';
+    }
+    
+    if (!formData.quantity || formData.quantity < 1) {
+      errors.quantity = 'Quantity must be at least 1';
+    }
+    
+    if (!formData.weightPerUnitKg || formData.weightPerUnitKg < 0.01) {
+      errors.weightPerUnitKg = 'Weight per unit must be greater than 0';
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleCalculatePlan = async () => {
+    // Validate all required fields before submitting
+    if (!validateFormData()) {
+      if (addToast) addToast('Please fill in all required fields correctly', 'error');
+      return;
+    }
+
     setLoading(true);
+    setValidationErrors({});
+    
     try {
       const res = await logisticsApi.estimatePlan(formData);
       setPlanResult(res.data);
 
-      // Also get sample tracking
-      const trackRes = await logisticsApi.trackShipment('TW-PLN-847291').catch(() => null);
-      if (trackRes?.data) setTrackingData(trackRes.data);
-
       if (addToast) addToast('Optimal shipment plan calculated!', 'success');
     } catch (err) {
-      if (addToast) addToast(err.message || 'Calculated using standard logistics model', 'info');
+      if (addToast) addToast(err.message || 'Failed to calculate shipment plan', 'error');
+      setPlanResult(null);
     } finally {
       setLoading(false);
     }
@@ -90,13 +125,18 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
   };
 
   const handleTrackSearch = async () => {
-    if (!trackingRefInput.trim()) return;
+    if (!trackingRefInput.trim()) {
+      if (addToast) addToast('Please enter a tracking reference number', 'error');
+      return;
+    }
+    
     try {
-      const res = await logisticsApi.trackShipment(trackingRefInput);
+      const res = await logisticsApi.trackShipment(trackingRefInput.trim());
       setTrackingData(res.data);
       if (addToast) addToast(`Tracking updated for ${trackingRefInput}`, 'success');
     } catch (err) {
       if (addToast) addToast('Tracking record not found', 'error');
+      setTrackingData(null);
     }
   };
 
@@ -172,7 +212,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
       </div>
 
       {/* ── Executive Summary Metrics (Visible when plan is calculated) ──────── */}
-      {planResult && (
+      {planResult ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 animate-in fade-in duration-150">
           <div className="card-claude p-4 space-y-1">
             <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">Cargo Weight & Volume</span>
@@ -210,6 +250,16 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
               {planResult.riskCategory} Risk • {planResult.carbonEmissionsKg} kg CO₂e
             </span>
           </div>
+        </div>
+      ) : (
+        <div className="card-claude p-6 text-center space-y-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-muted/50 text-muted-foreground mb-2">
+            <Box className="w-7 h-7" />
+          </div>
+          <h3 className="text-sm font-semibold text-foreground">No Shipment Data Yet</h3>
+          <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
+            Fill in the shipment parameters below and click "Calculate & Optimize Shipment Plan" to see detailed logistics analysis, cost breakdown, and route recommendations.
+          </p>
         </div>
       )}
 
@@ -254,52 +304,101 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {/* Product Name */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">Product Description</label>
+                <label className="text-xs font-medium text-foreground block">
+                  Product Description <span className="text-destructive">*</span>
+                </label>
                 <input
                   type="text"
                   value={formData.productName}
-                  onChange={e => setFormData({ ...formData, productName: e.target.value })}
-                  className="input-claude"
+                  onChange={e => {
+                    setFormData({ ...formData, productName: e.target.value });
+                    if (validationErrors.productName) {
+                      setValidationErrors({ ...validationErrors, productName: null });
+                    }
+                  }}
+                  className={`input-claude ${validationErrors.productName ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. Premium Basmati Rice"
                 />
+                {validationErrors.productName && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.productName}
+                  </p>
+                )}
               </div>
 
               {/* HS Code */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">HS Code (ITC-HS)</label>
+                <label className="text-xs font-medium text-foreground block">
+                  HS Code (ITC-HS) <span className="text-destructive">*</span>
+                </label>
                 <input
                   type="text"
                   value={formData.hsCode}
-                  onChange={e => setFormData({ ...formData, hsCode: e.target.value })}
-                  className="input-claude font-mono"
+                  onChange={e => {
+                    setFormData({ ...formData, hsCode: e.target.value });
+                    if (validationErrors.hsCode) {
+                      setValidationErrors({ ...validationErrors, hsCode: null });
+                    }
+                  }}
+                  className={`input-claude font-mono ${validationErrors.hsCode ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. 1006.30 or 0910.30"
                 />
+                {validationErrors.hsCode && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.hsCode}
+                  </p>
+                )}
               </div>
 
               {/* Origin Factory in India */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">Origin Factory / Farm Location</label>
+                <label className="text-xs font-medium text-foreground block">
+                  Origin Factory / Farm Location <span className="text-destructive">*</span>
+                </label>
                 <input
                   type="text"
                   value={formData.originLocation}
-                  onChange={e => setFormData({ ...formData, originLocation: e.target.value })}
-                  className="input-claude"
+                  onChange={e => {
+                    setFormData({ ...formData, originLocation: e.target.value });
+                    if (validationErrors.originLocation) {
+                      setValidationErrors({ ...validationErrors, originLocation: null });
+                    }
+                  }}
+                  className={`input-claude ${validationErrors.originLocation ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. Nashik, Maharashtra, India"
                 />
+                {validationErrors.originLocation && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.originLocation}
+                  </p>
+                )}
               </div>
 
               {/* Destination Country */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">Destination Country</label>
+                <label className="text-xs font-medium text-foreground block">
+                  Destination Country <span className="text-destructive">*</span>
+                </label>
                 <select
                   value={formData.destinationCountry}
-                  onChange={e => setFormData({ ...formData, destinationCountry: e.target.value })}
-                  className="input-claude cursor-pointer"
+                  onChange={e => {
+                    setFormData({ ...formData, destinationCountry: e.target.value });
+                    if (validationErrors.destinationCountry) {
+                      setValidationErrors({ ...validationErrors, destinationCountry: null });
+                    }
+                  }}
+                  className={`input-claude cursor-pointer ${validationErrors.destinationCountry ? 'border-destructive focus:border-destructive' : ''}`}
                 >
+                  <option value="">Select destination country</option>
                   {destinationCountryList.map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
+                {validationErrors.destinationCountry && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.destinationCountry}
+                  </p>
+                )}
               </div>
 
               {/* Incoterm */}
@@ -336,27 +435,51 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
 
               {/* Quantity */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">Export Quantity (Units)</label>
+                <label className="text-xs font-medium text-foreground block">
+                  Export Quantity (Units) <span className="text-destructive">*</span>
+                </label>
                 <input
                   type="number"
                   min="1"
                   value={formData.quantity}
-                  onChange={e => setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 })}
-                  className="input-claude"
+                  onChange={e => {
+                    setFormData({ ...formData, quantity: parseInt(e.target.value) || 1 });
+                    if (validationErrors.quantity) {
+                      setValidationErrors({ ...validationErrors, quantity: null });
+                    }
+                  }}
+                  className={`input-claude ${validationErrors.quantity ? 'border-destructive focus:border-destructive' : ''}`}
                 />
+                {validationErrors.quantity && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.quantity}
+                  </p>
+                )}
               </div>
 
               {/* Unit Weight */}
               <div className="space-y-1">
-                <label className="text-xs font-medium text-foreground block">Weight Per Unit (KG)</label>
+                <label className="text-xs font-medium text-foreground block">
+                  Weight Per Unit (KG) <span className="text-destructive">*</span>
+                </label>
                 <input
                   type="number"
                   step="0.05"
-                  min="0.05"
+                  min="0.01"
                   value={formData.weightPerUnitKg}
-                  onChange={e => setFormData({ ...formData, weightPerUnitKg: parseFloat(e.target.value) || 0.1 })}
-                  className="input-claude"
+                  onChange={e => {
+                    setFormData({ ...formData, weightPerUnitKg: parseFloat(e.target.value) || 0.1 });
+                    if (validationErrors.weightPerUnitKg) {
+                      setValidationErrors({ ...validationErrors, weightPerUnitKg: null });
+                    }
+                  }}
+                  className={`input-claude ${validationErrors.weightPerUnitKg ? 'border-destructive focus:border-destructive' : ''}`}
                 />
+                {validationErrors.weightPerUnitKg && (
+                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
+                    {validationErrors.weightPerUnitKg}
+                  </p>
+                )}
               </div>
             </div>
 

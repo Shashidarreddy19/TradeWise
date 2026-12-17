@@ -653,9 +653,20 @@
   box-shadow: inset 0 1.5px 2.5px rgba(0, 0, 0, 0.04), 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
   outline: none;
+  position: relative;
+  z-index: 1;
 }
 .dark .input-premium, .dark .input-claude {
   box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* Input icon positioning - ensure icons stay visible */
+.input-claude + svg,
+.input-premium + svg,
+input[class*="input-"] ~ svg,
+.relative > svg[class*="absolute"] {
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* Explicit padding overrides for input icon positioning */
