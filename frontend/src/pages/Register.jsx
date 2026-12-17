@@ -625,8 +625,8 @@ export default function Register({ onNavigate }) {
                   {/* Full Name */}
                   <div className="col-span-1 space-y-1.5 relative">
                     <label className="text-xs font-medium text-foreground block">Full Name</label>
-                    <div className="relative flex items-center">
-                      <User className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type="text"
                         value={fullName}
@@ -635,7 +635,7 @@ export default function Register({ onNavigate }) {
                           if (errors.fullName) setErrors({ ...errors, fullName: null });
                         }}
                         placeholder="John Doe"
-                        className={`input-claude pl-10 pr-3.5 ${errors.fullName ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-3.5 w-full ${errors.fullName ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                     </div>
                     {errors.fullName && (
@@ -646,8 +646,8 @@ export default function Register({ onNavigate }) {
                   {/* Company Name */}
                   <div className="col-span-1 space-y-1.5 relative">
                     <label className="text-xs font-medium text-foreground block">Company Name</label>
-                    <div className="relative flex items-center">
-                      <Building className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type="text"
                         value={companyName}
@@ -656,7 +656,7 @@ export default function Register({ onNavigate }) {
                           if (errors.companyName) setErrors({ ...errors, companyName: null });
                         }}
                         placeholder="Acme Ltd"
-                        className={`input-claude pl-10 pr-3.5 ${errors.companyName ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-3.5 w-full ${errors.companyName ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                     </div>
                     {errors.companyName && (
@@ -670,8 +670,8 @@ export default function Register({ onNavigate }) {
                       <label className="text-xs font-medium text-foreground block">Email</label>
                       {checkingEmail && <span className="text-[10px] text-primary font-medium">Checking...</span>}
                     </div>
-                    <div className="relative flex items-center">
-                      <Mail className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type="email"
                         value={email}
@@ -681,7 +681,7 @@ export default function Register({ onNavigate }) {
                           if (errors.email) setErrors({ ...errors, email: null });
                         }}
                         placeholder="name@company.com"
-                        className={`input-claude pl-10 pr-3.5 ${errors.email ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-3.5 w-full ${errors.email ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                     </div>
                     {errors.email && (
@@ -695,8 +695,8 @@ export default function Register({ onNavigate }) {
                       <label className="text-xs font-medium text-foreground block">Phone Number</label>
                       {checkingPhone && <span className="text-[10px] text-primary font-medium">Checking...</span>}
                     </div>
-                    <div className="relative flex items-center">
-                      <Phone className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type="tel"
                         value={phone}
@@ -706,7 +706,7 @@ export default function Register({ onNavigate }) {
                           if (errors.phone) setErrors({ ...errors, phone: null });
                         }}
                         placeholder="+91 9876543210"
-                        className={`input-claude pl-10 pr-3.5 ${errors.phone ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-3.5 w-full ${errors.phone ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                     </div>
                     {errors.phone && (
@@ -717,12 +717,12 @@ export default function Register({ onNavigate }) {
                   {/* Country */}
                   <div className="col-span-2 space-y-1.5 relative">
                     <label className="text-xs font-medium text-foreground block">Base Country</label>
-                    <div className="relative flex items-center">
-                      <Globe className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <select
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="input-claude pl-10 pr-8 cursor-pointer appearance-none"
+                        className="input-claude pl-10 pr-8 cursor-pointer appearance-none w-full"
                       >
                         <option value="">Select Country</option>
                         {COUNTRY_LIST.map(c => (
@@ -735,8 +735,8 @@ export default function Register({ onNavigate }) {
                   {/* Password */}
                   <div className="col-span-1 space-y-1.5 relative">
                     <label className="text-xs font-medium text-foreground block">Password</label>
-                    <div className="relative flex items-center">
-                      <Lock className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         value={password}
@@ -745,12 +745,12 @@ export default function Register({ onNavigate }) {
                           if (errors.password) setErrors({ ...errors, password: null });
                         }}
                         placeholder="Min 8 chars"
-                        className={`input-claude pl-10 pr-10 ${errors.password ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-10 w-full ${errors.password ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 p-1 text-muted-foreground hover:text-foreground cursor-pointer rounded-md focus:outline-none transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground cursor-pointer rounded-md focus:outline-none transition-colors z-10"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -763,8 +763,8 @@ export default function Register({ onNavigate }) {
                   {/* Confirm Password */}
                   <div className="col-span-1 space-y-1.5 relative">
                     <label className="text-xs font-medium text-foreground block">Verify Password</label>
-                    <div className="relative flex items-center">
-                      <Lock className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}
                         value={confirmPassword}
@@ -773,12 +773,12 @@ export default function Register({ onNavigate }) {
                           if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: null });
                         }}
                         placeholder="Verify password"
-                        className={`input-claude pl-10 pr-10 ${errors.confirmPassword ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
+                        className={`input-claude pl-10 pr-10 w-full ${errors.confirmPassword ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 p-1 text-muted-foreground hover:text-foreground cursor-pointer rounded-md focus:outline-none transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground cursor-pointer rounded-md focus:outline-none transition-colors z-10"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>

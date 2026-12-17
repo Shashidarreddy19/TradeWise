@@ -323,7 +323,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, productName: null });
                     }
                   }}
-                  className={`input-claude ${validationErrors.productName ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude w-full ${validationErrors.productName ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. Premium Basmati Rice"
                 />
                 {validationErrors.productName && (
@@ -347,7 +347,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, hsCode: null });
                     }
                   }}
-                  className={`input-claude font-mono ${validationErrors.hsCode ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude font-mono w-full ${validationErrors.hsCode ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. 1006.30 or 0910.30"
                 />
                 {validationErrors.hsCode && (
@@ -371,7 +371,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, originLocation: null });
                     }
                   }}
-                  className={`input-claude ${validationErrors.originLocation ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude w-full ${validationErrors.originLocation ? 'border-destructive focus:border-destructive' : ''}`}
                   placeholder="e.g. Nashik, Maharashtra, India"
                 />
                 {validationErrors.originLocation && (
@@ -394,7 +394,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, destinationCountry: null });
                     }
                   }}
-                  className={`input-claude cursor-pointer ${validationErrors.destinationCountry ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude cursor-pointer w-full ${validationErrors.destinationCountry ? 'border-destructive focus:border-destructive' : ''}`}
                 >
                   <option value="">Select destination country</option>
                   {destinationCountryList.map(c => (
@@ -414,7 +414,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                 <select
                   value={formData.incoterm}
                   onChange={e => setFormData({ ...formData, incoterm: e.target.value })}
-                  className="input-claude cursor-pointer"
+                  className="input-claude cursor-pointer w-full"
                 >
                   <option value="CIF">CIF — Cost, Insurance & Freight (Seller pays freight to destination)</option>
                   <option value="FOB">FOB — Free On Board (Seller delivers to Indian port)</option>
@@ -430,7 +430,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                 <select
                   value={formData.containerPreference}
                   onChange={e => setFormData({ ...formData, containerPreference: e.target.value })}
-                  className="input-claude cursor-pointer"
+                  className="input-claude cursor-pointer w-full"
                 >
                   <option value="20FT">20 FT Standard Container (Max 28 CBM / 21,500 kg)</option>
                   <option value="40FT">40 FT Standard Container (Max 58 CBM / 26,000 kg)</option>
@@ -455,7 +455,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, quantity: null });
                     }
                   }}
-                  className={`input-claude ${validationErrors.quantity ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude w-full ${validationErrors.quantity ? 'border-destructive focus:border-destructive' : ''}`}
                 />
                 {validationErrors.quantity && (
                   <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
@@ -480,7 +480,7 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                       setValidationErrors({ ...validationErrors, weightPerUnitKg: null });
                     }
                   }}
-                  className={`input-claude ${validationErrors.weightPerUnitKg ? 'border-destructive focus:border-destructive' : ''}`}
+                  className={`input-claude w-full ${validationErrors.weightPerUnitKg ? 'border-destructive focus:border-destructive' : ''}`}
                 />
                 {validationErrors.weightPerUnitKg && (
                   <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">

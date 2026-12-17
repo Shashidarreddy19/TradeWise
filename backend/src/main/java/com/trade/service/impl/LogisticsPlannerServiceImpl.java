@@ -248,27 +248,78 @@ public class LogisticsPlannerServiceImpl implements LogisticsPlannerService {
 
     @Override
     public Map<String, Object> trackShipment(String reference) {
+        // Try to find shipment plan by reference
+        Optional<ShipmentPlan> planOpt = shipmentPlanRepository.findByPlanReference(reference);
+        
+        if (planOpt.isEmpty()) {
+            // Return empty tracking data if shipment not found
+            Map<String, Object> tracking = new LinkedHashMap<>();
+            tracking.put("trackingNumber", reference);
+            tracking.put("status", "NOT_FOUND");
+            tracking.put("message", "No shipment found with this tracking reference");
+            tracking.put("events", List.of());
+            return tracking;
+        }
+        
+        ShipmentPlan plan = planOpt.get();
+        
+        // Build real tracking data from the shipment plan
         Map<String, Object> tracking = new LinkedHashMap<>();
         tracking.put("trackingNumber", reference);
-        tracking.put("status", "IN_TRANSIT");
-        tracking.put("currentLocation", "Port of Salalah Transshipment Terminal");
-        tracking.put("origin", "Jawaharlal Nehru Port (JNPT), India");
-        tracking.put("destination", "Hamburg Port, Germany");
-        tracking.put("carrier", "Maersk Line");
-        tracking.put("vesselName", "Maersk Mc-Kinney Moller / V.2408");
-        tracking.put("eta", LocalDate.now().plusDays(12).toString());
-        tracking.put("delayProbability", 0.08); // 8% probability of delay
-        tracking.put("delayReason", "Minor port congestion (+6 hrs)");
+        tracking.put("status", plan.getStatus() != null ? plan.getStatus() : "PLANNED");
+        tracking.put("currentLocation", plan.getOriginLocation());
+        tracking.put("origin", plan.getOriginLocation());
+        tracking.put("destination", plan.getDestinationCountry() + (plan.getDestinationCity() != null ? ", " + plan.getDestinationCity() : ""));
+        tracking.put("carrier", plan.getRecommendedCarrier() != null ? plan.getRecommendedCarrier() : "To Be Assigned");
+        tracking.put("vesselName", "To Be Assigned");
+        tracking.put("eta", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "");
+        tracking.put("delayProbability", 0.0);
+        tracking.put("delayReason", "");
 
-        List<Map<String, Object>> events = List.of(
-                Map.of("status", "Factory Pickup", "location", "Nashik Factory, India", "timestamp", "2026-08-20 09:00", "completed", true),
-                Map.of("status", "ICD Maliwada Customs Clearance", "location", "ICD Maliwada, India", "timestamp", "2026-08-21 14:30", "completed", true),
-                Map.of("status", "Loaded on Vessel at JNPT", "location", "JNPT Port, Navi Mumbai", "timestamp", "2026-08-23 18:00", "completed", true),
-                Map.of("status", "In Transit (Ocean)", "location", "Arabian Sea / Indian Ocean", "timestamp", "2026-08-25 12:00", "completed", true),
-                Map.of("status", "Transshipment Arrival", "location", "Salalah, Oman", "timestamp", "2026-08-28 06:00", "completed", false),
-                Map.of("status", "Destination Port Clearance", "location", "Port of Hamburg, Germany", "timestamp", "2026-09-08 10:00", "completed", false),
-                Map.of("status", "Delivered to Buyer Warehouse", "location", "Hamburg Warehouse, Germany", "timestamp", "2026-09-10 16:00", "completed", false)
-        );
+        // Generate events based on shipment status
+        List<Map<String, Object>> events = new ArrayList<>();
+        
+        if ("PLANNED".equals(plan.getStatus()) || plan.getStatus() == null) {
+            events.add(Map.of(
+                "status", "Shipment Plan Created",
+                "location", plan.getOriginLocation(),
+                "timestamp", plan.getCreatedAt() != null ? plan.getCreatedAt().toString() : "",
+                "completed", true
+            ));
+            events.add(Map.of(
+                "status", "Awaiting Factory Pickup",
+                "location", plan.getOriginLocation(),
+                "timestamp", plan.getExpectedDispatchDate() != null ? plan.getExpectedDispatchDate().toString() : "",
+                "completed", false
+            ));
+        } else if ("IN_TRANSIT".equals(plan.getStatus())) {
+            events.add(Map.of(
+                "status", "Factory Pickup Completed",
+                "location", plan.getOriginLocation(),
+                "timestamp", plan.getExpectedDispatchDate() != null ? plan.getExpectedDispatchDate().toString() : "",
+                "completed", true
+            ));
+            events.add(Map.of(
+                "status", "In Transit to Destination",
+                "location", "En Route",
+                "timestamp", LocalDate.now().toString(),
+                "completed", true
+            ));
+            events.add(Map.of(
+                "status", "Destination Port Clearance",
+                "location", plan.getDestinationCountry(),
+                "timestamp", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "",
+                "completed", false
+            ));
+        } else if ("DELIVERED".equals(plan.getStatus())) {
+            events.add(Map.of(
+                "status", "Shipment Delivered",
+                "location", plan.getDestinationCountry() + (plan.getDestinationCity() != null ? ", " + plan.getDestinationCity() : ""),
+                "timestamp", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "",
+                "completed", true
+            ));
+        }
+        
         tracking.put("events", events);
         return tracking;
     }
