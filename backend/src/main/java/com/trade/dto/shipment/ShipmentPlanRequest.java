@@ -37,6 +37,7 @@ public class ShipmentPlanRequest {
 
     @NotNull(message = "Quantity is required")
     @Min(value = 1, message = "Quantity must be at least 1")
+    @jakarta.validation.constraints.Max(value = 1000000, message = "Quantity cannot exceed 1,000,000 units")
     private Integer quantity;
 
     @NotNull(message = "Weight per unit is required")

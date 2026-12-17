@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Eye, EyeOff, Mail, Lock, ArrowLeft, Loader2, Sparkles, Shield, Globe, Truck, X, Check } from 'lucide-react';
 import { authApi, setToken, setUser } from '../services';
 import ThemeToggle from '../components/ThemeToggle';
 
-export default function Login({ onNavigate }) {
+export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || '/';
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -80,8 +85,8 @@ export default function Login({ onNavigate }) {
       triggerToast('success', 'Authenticated successfully! Redirecting...');
       setTimeout(() => {
         const dashPath = authData.role === 'LOGISTICS' ? '/logistics' : '/exporter';
-        window.history.replaceState({}, '', dashPath);
-        onNavigate(dashPath);
+        // M-15: Redirect to intended destination or dashboard
+        navigate(from !== '/' ? from : dashPath, { replace: true });
       }, 800);
     } catch (err) {
       const msg = err.message || 'Invalid email or password. Please try again.';
@@ -135,7 +140,7 @@ export default function Login({ onNavigate }) {
       {/* Top Navbar Actions */}
       <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-30">
         <button
-          onClick={() => onNavigate('/')}
+          onClick={() => navigate('/')}
           className="btn-outline text-xs px-3.5 py-1.5 cursor-pointer flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -340,7 +345,7 @@ export default function Login({ onNavigate }) {
               <p className="text-xs text-muted-foreground">
                 Don't have an account?{' '}
                 <button
-                  onClick={() => onNavigate('/register')}
+                  onClick={() => navigate('/register')}
                   className="font-semibold text-primary hover:underline cursor-pointer"
                 >
                   Create an account

@@ -52,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final ExporterProfileRepository exporterProfileRepository;
     private final LogisticsProfileRepository logisticsProfileRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
@@ -516,4 +517,83 @@ public class AuthServiceImpl implements AuthService {
             default                -> role;
         };
     }
+
+    // ════════════════════════════════════════════════════════════════════════
+    // L-5: PASSWORD RESET FUNCTIONALITY
+    // ════════════════════════════════════════════════════════════════════════
+
+    @Override
+    @Transactional
+    public void initiatePasswordReset(ForgotPasswordRequest request) {
+        String email = request.getEmail().trim().toLowerCase();
+        
+        // Find user by email (fail silently for security - don't reveal if email exists)
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            log.info("Password reset requested for non-existent email: {}", email);
+            // Return success anyway to prevent email enumeration
+            return;
+        }
+        
+        User user = userOpt.get();
+        
+        // Delete any existing reset tokens for this user
+        passwordResetTokenRepository.deleteByUser(user);
+        
+        // Generate secure random token (UUID is sufficient for password reset)
+        String token = UUID.randomUUID().toString();
+        
+        // Create reset token with 1-hour expiration
+        PasswordResetToken resetToken = PasswordResetToken.builder()
+                .token(token)
+                .user(user)
+                .expiryDate(LocalDateTime.now().plusHours(1))
+                .used(false)
+                .build();
+        
+        passwordResetTokenRepository.save(resetToken);
+        
+        // TODO: Send email with reset link (mock for now)
+        // In production, integrate with email service (SendGrid, AWS SES, etc.)
+        String resetLink = "http://localhost:5173/reset-password?token=" + token;
+        log.info("Password reset link for {}: {}", email, resetLink);
+        log.info("NOTE: Email service not configured. In production, send this link via email.");
+        
+        // For development, we're not actually sending email
+        // The reset link would be: /reset-password?token={token}
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        // Validate passwords match
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new BadRequestException("Passwords do not match.");
+        }
+        
+        // Find and validate token
+        PasswordResetToken resetToken = passwordResetTokenRepository
+                .findByToken(request.getToken())
+                .orElseThrow(() -> new BadRequestException("Invalid or expired reset token."));
+        
+        if (!resetToken.isValid()) {
+            throw new BadRequestException("This reset token has expired or already been used.");
+        }
+        
+        // Update user password
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        
+        // Reset failed login attempts
+        user.setFailedLoginAttempts(0);
+        
+        userRepository.save(user);
+        
+        // Mark token as used
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+        
+        log.info("Password successfully reset for user: {}", user.getEmail());
+    }
 }
+

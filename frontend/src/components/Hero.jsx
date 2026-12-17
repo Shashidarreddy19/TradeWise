@@ -1,8 +1,13 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Calculator, Globe, Sparkles } from 'lucide-react';
 import globeIllustration from '../assets/globe-export-illustration.png';
+import { isAuthenticated } from '../services';
 
-export default function Hero({ onNavigate, authenticated, getDashboardPath }) {
+export default function Hero({ getDashboardPath }) {
+  const navigate = useNavigate();
+  const authenticated = isAuthenticated();
+  
   return (
     <section className="relative pt-28 pb-16 sm:pt-32 sm:pb-20 md:pt-40 md:pb-32 bg-transparent overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -33,7 +38,7 @@ export default function Hero({ onNavigate, authenticated, getDashboardPath }) {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <button
-                onClick={() => onNavigate(authenticated ? getDashboardPath() : '/register')}
+                onClick={() => navigate(authenticated ? getDashboardPath() : '/register')}
                 className="btn-primary w-full sm:w-auto px-7 py-3.5 text-base font-semibold cursor-pointer"
               >
                 {authenticated ? 'Go to Dashboard' : 'Get Started Free'}
@@ -81,3 +86,4 @@ export default function Hero({ onNavigate, authenticated, getDashboardPath }) {
     </section>
   );
 }
+

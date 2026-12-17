@@ -66,6 +66,16 @@ async function request(endpoint, options = {}) {
 
   const config = { ...options, headers };
 
+  // M-6: Log request details for debugging (only in development)
+  if (import.meta.env.DEV && token) {
+    console.log('[HTTP Request]', {
+      method: options.method || 'GET',
+      endpoint,
+      hasAuthHeader: !!headers.Authorization,
+      authHeaderFormat: headers.Authorization ? headers.Authorization.substring(0, 20) + '...' : 'none'
+    });
+  }
+
   const response = await fetch(url, config);
 
   const isAuthAttempt = endpoint.startsWith('/auth/login') || endpoint.startsWith('/auth/register');

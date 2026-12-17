@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, User, Building, Mail, Phone, Globe, Lock, Briefcase, Truck, ShieldCheck, ArrowLeft, ArrowRight, Loader2, Check, X, Sparkles } from 'lucide-react';
 import { authApi, setToken, setUser } from '../services';
 import ThemeToggle from '../components/ThemeToggle';
@@ -50,7 +51,9 @@ const COUNTRY_LIST = [
   { name: 'South Africa', code: 'ZA' },
 ];
 
-export default function Register({ onNavigate }) {
+export default function Register() {
+  const navigate = useNavigate();
+  
   const [step, setStep] = useState(1); // 1, 2, 3
   const [role, setRole] = useState('exporter'); // 'exporter', 'logistics'
 
@@ -92,13 +95,54 @@ export default function Register({ onNavigate }) {
   const [shake, setShake] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Real-time duplicate checking
+  // Real-time duplicate checking with debouncing
   const [checkingEmail, setCheckingEmail] = useState(false);
   const [checkingPhone, setCheckingPhone] = useState(false);
+  const [emailDebounceTimer, setEmailDebounceTimer] = useState(null);
+  const [phoneDebounceTimer, setPhoneDebounceTimer] = useState(null);
+
+  // Cleanup timers on unmount
+  React.useEffect(() => {
+    return () => {
+      if (emailDebounceTimer) clearTimeout(emailDebounceTimer);
+      if (phoneDebounceTimer) clearTimeout(phoneDebounceTimer);
+    };
+  }, [emailDebounceTimer, phoneDebounceTimer]);
+
+  // M-2: Email duplicate check with 400ms debounce
+  const handleEmailChange = (value) => {
+    setEmail(value);
+    if (errors.email) setErrors({ ...errors, email: null });
+    
+    // Clear existing timer
+    if (emailDebounceTimer) clearTimeout(emailDebounceTimer);
+    
+    // Set new debounced check
+    const trimmed = value.trim().toLowerCase();
+    if (trimmed && EMAIL_REGEX.test(trimmed)) {
+      const timer = setTimeout(async () => {
+        try {
+          setCheckingEmail(true);
+          const res = await authApi.checkEmail(trimmed);
+          const available = res?.data?.available ?? res?.available;
+          if (available === false) {
+            setErrors(prev => ({ ...prev, email: res?.data?.message || res?.message || 'This email is already registered.' }));
+          }
+        } catch {
+          // Network or API check fallback gracefully
+        } finally {
+          setCheckingEmail(false);
+        }
+      }, 400);
+      setEmailDebounceTimer(timer);
+    }
+  };
 
   const handleEmailBlur = async () => {
+    // Trigger immediate check on blur if not already checking
+    if (emailDebounceTimer) clearTimeout(emailDebounceTimer);
     const trimmed = email.trim().toLowerCase();
-    if (!trimmed || !EMAIL_REGEX.test(trimmed)) return;
+    if (!trimmed || !EMAIL_REGEX.test(trimmed) || checkingEmail) return;
     try {
       setCheckingEmail(true);
       const res = await authApi.checkEmail(trimmed);
@@ -113,9 +157,40 @@ export default function Register({ onNavigate }) {
     }
   };
 
+  // M-2: Phone duplicate check with 400ms debounce
+  const handlePhoneChange = (value) => {
+    setPhone(value);
+    if (errors.phone) setErrors({ ...errors, phone: null });
+    
+    // Clear existing timer
+    if (phoneDebounceTimer) clearTimeout(phoneDebounceTimer);
+    
+    // Set new debounced check
+    const clean = value.trim().replace(/[\s\-]/g, '');
+    if (clean && clean.length >= 10) {
+      const timer = setTimeout(async () => {
+        try {
+          setCheckingPhone(true);
+          const res = await authApi.checkPhone(clean);
+          const available = res?.data?.available ?? res?.available;
+          if (available === false) {
+            setErrors(prev => ({ ...prev, phone: res?.data?.message || res?.message || 'This phone number is already registered.' }));
+          }
+        } catch {
+          // Network or API check fallback gracefully
+        } finally {
+          setCheckingPhone(false);
+        }
+      }, 400);
+      setPhoneDebounceTimer(timer);
+    }
+  };
+
   const handlePhoneBlur = async () => {
+    // Trigger immediate check on blur if not already checking
+    if (phoneDebounceTimer) clearTimeout(phoneDebounceTimer);
     const clean = phone.trim().replace(/[\s\-]/g, '');
-    if (!clean) return;
+    if (!clean || checkingPhone) return;
     try {
       setCheckingPhone(true);
       const res = await authApi.checkPhone(clean);
@@ -174,8 +249,8 @@ export default function Register({ onNavigate }) {
       newErrors.email = 'Please enter a valid email address.';
     }
 
-    // Phone: country-aware
-    const cleanPhone = phone.trim().replace(/[\s\-]/g, '');
+    // M-3: Enhanced phone validation for international formats
+    const cleanPhone = phone.trim().replace(/[\s\-()]/g, '');
     if (!cleanPhone) {
       newErrors.phone = 'Phone number is required.';
     } else if (country === 'India') {
@@ -190,10 +265,21 @@ export default function Register({ onNavigate }) {
         newErrors.phone = 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9.';
       }
     } else {
-      // International: 7-15 digits
+      // International: 7-15 digits, with optional + prefix, spaces, dashes, or parentheses
+      // Support formats like: +1-234-567-8900, (123) 456-7890, +44 20 1234 5678
       const intDigits = cleanPhone.replace(/^\+/, '');
       if (!/^\d{7,15}$/.test(intDigits)) {
-        newErrors.phone = 'Please enter a valid phone number (7-15 digits).';
+        newErrors.phone = 'Please enter a valid international phone number (7-15 digits, may include country code with + prefix).';
+      }
+      // Additional validation: check for common patterns
+      // Extension format: allow "ext" or "x" followed by digits
+      const hasExtension = /ext\d+|x\d+/i.test(phone);
+      if (hasExtension) {
+        // Extract base number without extension
+        const basePhone = phone.replace(/\s*(ext|x)\s*\d+/i, '').trim().replace(/[\s\-()]/g, '').replace(/^\+/, '');
+        if (!/^\d{7,15}$/.test(basePhone)) {
+          newErrors.phone = 'Please enter a valid phone number (extensions allowed, e.g., +1-234-567-8900 ext 123).';
+        }
       }
     }
 
@@ -418,8 +504,7 @@ export default function Register({ onNavigate }) {
       triggerToast('success', 'Account created successfully! Redirecting...');
       setTimeout(() => {
         const dashPath = authData.role === 'LOGISTICS' ? '/logistics' : '/exporter';
-        window.history.replaceState({}, '', dashPath);
-        onNavigate(dashPath);
+        navigate(dashPath, { replace: true });
       }, 800);
     } catch (err) {
       // If the backend returns field-level errors, display them
@@ -479,7 +564,7 @@ export default function Register({ onNavigate }) {
       {/* Top Bar with Back button and ThemeToggle */}
       <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-30">
         <button
-          onClick={() => onNavigate('/')}
+          onClick={() => navigate('/')}
           className="btn-outline text-xs px-3.5 py-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -676,10 +761,7 @@ export default function Register({ onNavigate }) {
                         type="email"
                         value={email}
                         onBlur={handleEmailBlur}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          if (errors.email) setErrors({ ...errors, email: null });
-                        }}
+                        onChange={(e) => handleEmailChange(e.target.value)}
                         placeholder="name@company.com"
                         className={`input-claude pl-10 pr-3.5 w-full ${errors.email ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
@@ -701,10 +783,7 @@ export default function Register({ onNavigate }) {
                         type="tel"
                         value={phone}
                         onBlur={handlePhoneBlur}
-                        onChange={(e) => {
-                          setPhone(e.target.value);
-                          if (errors.phone) setErrors({ ...errors, phone: null });
-                        }}
+                        onChange={(e) => handlePhoneChange(e.target.value)}
                         placeholder="+91 9876543210"
                         className={`input-claude pl-10 pr-3.5 w-full ${errors.phone ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : ''}`}
                       />
@@ -858,7 +937,7 @@ export default function Register({ onNavigate }) {
                 <div className="flex justify-between items-center pt-4 border-t border-border">
                   <button
                     type="button"
-                    onClick={() => onNavigate('/login')}
+                    onClick={() => navigate('/login')}
                     className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
                     Already have an account? <span className="text-primary font-semibold hover:underline">Sign In</span>
@@ -1419,3 +1498,4 @@ export default function Register({ onNavigate }) {
     </div>
   );
 }
+

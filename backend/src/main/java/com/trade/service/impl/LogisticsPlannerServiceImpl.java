@@ -272,7 +272,7 @@ public class LogisticsPlannerServiceImpl implements LogisticsPlannerService {
         tracking.put("destination", plan.getDestinationCountry() + (plan.getDestinationCity() != null ? ", " + plan.getDestinationCity() : ""));
         tracking.put("carrier", plan.getRecommendedCarrier() != null ? plan.getRecommendedCarrier() : "To Be Assigned");
         tracking.put("vesselName", "To Be Assigned");
-        tracking.put("eta", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "");
+        tracking.put("eta", plan.getExpectedDeliveryDate() != null ? plan.getExpectedDeliveryDate().toString() : "");
         tracking.put("delayProbability", 0.0);
         tracking.put("delayReason", "");
 
@@ -308,14 +308,14 @@ public class LogisticsPlannerServiceImpl implements LogisticsPlannerService {
             events.add(Map.of(
                 "status", "Destination Port Clearance",
                 "location", plan.getDestinationCountry(),
-                "timestamp", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "",
+                "timestamp", plan.getExpectedDeliveryDate() != null ? plan.getExpectedDeliveryDate().toString() : "",
                 "completed", false
             ));
         } else if ("DELIVERED".equals(plan.getStatus())) {
             events.add(Map.of(
                 "status", "Shipment Delivered",
                 "location", plan.getDestinationCountry() + (plan.getDestinationCity() != null ? ", " + plan.getDestinationCity() : ""),
-                "timestamp", plan.getEstimatedDeliveryDate() != null ? plan.getEstimatedDeliveryDate().toString() : "",
+                "timestamp", plan.getExpectedDeliveryDate() != null ? plan.getExpectedDeliveryDate().toString() : "",
                 "completed", true
             ));
         }
@@ -769,3 +769,5 @@ public class LogisticsPlannerServiceImpl implements LogisticsPlannerService {
         );
     }
 }
+
+

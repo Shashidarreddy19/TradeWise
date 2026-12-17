@@ -2,9 +2,11 @@ package com.trade.controller;
 
 import com.trade.dto.ApiResponse;
 import com.trade.dto.auth.AuthResponse;
+import com.trade.dto.auth.ForgotPasswordRequest;
 import com.trade.dto.auth.LoginRequest;
-import com.trade.dto.auth.RegisterRequest;
 import com.trade.dto.auth.ProfileUpdateRequest;
+import com.trade.dto.auth.RegisterRequest;
+import com.trade.dto.auth.ResetPasswordRequest;
 import com.trade.dto.auth.UserProfileResponse;
 import com.trade.service.AuthService;
 import jakarta.validation.Valid;
@@ -112,5 +114,35 @@ public class AuthController {
                 "available", available,
                 "message", available ? "Phone number is available." : "This phone number is already registered."
         )));
+    }
+
+    // ── L-5: Password Reset Endpoints ────────────────────────────────────────
+
+    /**
+     * Initiate password reset by sending reset email.
+     * POST /api/auth/forgot-password
+     */
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Map<String, String>>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        authService.initiatePasswordReset(request);
+        return ResponseEntity.ok(ApiResponse.success(
+                "If an account exists with this email, a password reset link has been sent.",
+                Map.of("message", "Password reset email sent successfully.")
+        ));
+    }
+
+    /**
+     * Reset password using the token from email.
+     * POST /api/auth/reset-password
+     */
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Map<String, String>>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return ResponseEntity.ok(ApiResponse.success(
+                "Password reset successfully. You can now log in with your new password.",
+                Map.of("message", "Password has been reset successfully.")
+        ));
     }
 }

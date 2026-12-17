@@ -48,7 +48,21 @@ public class LogisticsPlannerController {
     @PostMapping("/track")
     public ResponseEntity<ApiResponse<Map<String, Object>>> trackShipment(
             @RequestBody Map<String, String> body) {
-        String ref = body.getOrDefault("reference", body.getOrDefault("trackingNumber", "TW-PLN-847291"));
+        String ref = body.getOrDefault("reference", body.getOrDefault("trackingNumber", ""));
+        
+        // M-9: Enhanced tracking reference validation
+        if (ref.isEmpty()) {
+            return ResponseEntity.badRequest()
+                .body(ApiResponse.error("Tracking reference is required. Please provide a valid tracking number."));
+        }
+        
+        // Validate tracking reference format: should be alphanumeric with optional dashes/underscores
+        // Typical format: TW-PLN-847291, ABC123456, TR_2024_001, etc.
+        if (!ref.matches("^[A-Z0-9][A-Z0-9_\\-]{5,30}$")) {
+            return ResponseEntity.badRequest()
+                .body(ApiResponse.error("Invalid tracking reference format. Expected format: 6-30 characters, alphanumeric with optional dashes or underscores (e.g., TW-PLN-847291)."));
+        }
+        
         Map<String, Object> tracking = logisticsPlannerService.trackShipment(ref);
         return ResponseEntity.ok(ApiResponse.success("Live tracking data retrieved", tracking));
     }

@@ -1,8 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowRight, Bell, ChevronDown, LogOut, User, Settings, LayoutDashboard } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import { getUser, isAuthenticated } from '../services';
 
-export default function Navbar({ onNavigate, currentPath, authenticated, user, onLogout, getDashboardPath }) {
+export default function Navbar({ onLogout, getDashboardPath }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const authenticated = isAuthenticated();
+  const user = getUser();
+  
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -36,15 +43,15 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
   const handleNavClick = (e, href) => {
     e.preventDefault();
     if (href === '#') {
-      if (currentPath !== '/') {
-        onNavigate('/');
+      if (location.pathname !== '/') {
+        navigate('/');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;
     }
-    if (currentPath !== '/') {
-      onNavigate('/');
+    if (location.pathname !== '/') {
+      navigate('/');
       setTimeout(() => {
         const el = document.querySelector(href);
         if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -58,9 +65,9 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
   // Logo click: dashboard if logged in, landing if guest
   const handleLogoClick = () => {
     if (authenticated) {
-      onNavigate(getDashboardPath());
+      navigate(getDashboardPath());
     } else {
-      onNavigate('/');
+      navigate('/');
     }
   };
 
@@ -113,13 +120,13 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
                 <ThemeToggle variant="simple" />
 
                 <button
-                  onClick={() => onNavigate('/login')}
+                  onClick={() => navigate('/login')}
                   className="text-sm font-medium text-muted-foreground hover:text-foreground px-3 py-2 rounded-lg transition-colors cursor-pointer"
                 >
                   Sign In
                 </button>
                 <button
-                  onClick={() => onNavigate('/register')}
+                  onClick={() => navigate('/register')}
                   className="btn-primary inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   Get Started
@@ -131,7 +138,7 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
             <>
               {/* Authenticated: dashboard-oriented nav */}
               <div className="hidden lg:flex items-center gap-8">
-                <button onClick={() => onNavigate(getDashboardPath())} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer">Dashboard</button>
+                <button onClick={() => navigate(getDashboardPath())} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer">Dashboard</button>
               </div>
 
               {/* Authenticated: theme toggle + notifications + profile */}
@@ -140,7 +147,7 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
 
                 {/* Notifications bell */}
                 <button
-                  onClick={() => onNavigate(getDashboardPath())}
+                  onClick={() => navigate(getDashboardPath())}
                   className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer border border-border/60"
                   title="Notifications"
                 >
@@ -174,21 +181,21 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
                       </div>
                       <div className="py-1">
                         <button
-                          onClick={() => { setProfileOpen(false); onNavigate(getDashboardPath()); }}
+                          onClick={() => { setProfileOpen(false); navigate(getDashboardPath()); }}
                           className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
                         >
                           <LayoutDashboard className="w-3.5 h-3.5 text-muted-foreground" />
                           Dashboard
                         </button>
                         <button
-                          onClick={() => { setProfileOpen(false); onNavigate(getDashboardPath()); }}
+                          onClick={() => { setProfileOpen(false); navigate(getDashboardPath()); }}
                           className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
                         >
                           <User className="w-3.5 h-3.5 text-muted-foreground" />
                           My Profile
                         </button>
                         <button
-                          onClick={() => { setProfileOpen(false); onNavigate(getDashboardPath()); }}
+                          onClick={() => { setProfileOpen(false); navigate(getDashboardPath()); }}
                           className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
                         >
                           <Settings className="w-3.5 h-3.5 text-muted-foreground" />
@@ -243,13 +250,13 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
                 ))}
                 <div className="border-t border-border pt-4 flex flex-col gap-2.5">
                   <button
-                    onClick={() => { setIsOpen(false); onNavigate('/login'); }}
+                    onClick={() => { setIsOpen(false); navigate('/login'); }}
                     className="btn-secondary w-full text-center cursor-pointer"
                   >
                     Sign In
                   </button>
                   <button
-                    onClick={() => { setIsOpen(false); onNavigate('/register'); }}
+                    onClick={() => { setIsOpen(false); navigate('/register'); }}
                     className="btn-primary w-full text-center cursor-pointer"
                   >
                     Get Started
@@ -259,7 +266,7 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
               </>
             ) : (
               <>
-                <button onClick={() => { setIsOpen(false); onNavigate(getDashboardPath()); }} className="text-sm font-medium text-foreground hover:text-primary py-1.5 transition-colors text-left">Dashboard</button>
+                <button onClick={() => { setIsOpen(false); navigate(getDashboardPath()); }} className="text-sm font-medium text-foreground hover:text-primary py-1.5 transition-colors text-left">Dashboard</button>
                 <div className="border-t border-border pt-3 flex flex-col gap-2.5">
                   <div className="flex items-center gap-2.5 px-2 py-1.5">
                     <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-bold">{initials}</div>
@@ -283,3 +290,4 @@ export default function Navbar({ onNavigate, currentPath, authenticated, user, o
     </nav>
   );
 }
+
