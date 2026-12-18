@@ -8,6 +8,7 @@ import {
 import { productsApi, ordersApi, shipmentsApi, proposalApi, dashboardApi, marketApi, referenceApi, regulatoryApi, aiApi, intelligenceApi, clearAuth, getUser, isAuthenticated } from '../services';
 import { OverviewView, ProductsView, AnalysisView, OrdersView, ProfileView, LogisticsPlannerView } from './exporter/index';
 import ThemeToggle from '../components/ThemeToggle';
+import HsCodeAutocomplete from '../components/HsCodeAutocomplete';
 
 // Intelligence APIs (intelligenceApi) handle Cost Estimation, Incentives, Market Opportunity, Negotiation.
 
@@ -1014,20 +1015,21 @@ export default function Exporter({ onNavigate, onLogout }) {
                 </div>
               </div>
 
-                {/* HS Code */}
+                {/* HS Code - L-7: Autocomplete + AI Prediction */}
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-foreground">HS Code</label>
                   <div className="flex gap-2">
-                    <input 
-                      type="text" 
-                      value={newProdHscode}
-                      onChange={(e) => {
-                        setNewProdHscode(e.target.value);
-                        if (errors.hscode) setErrors({ ...errors, hscode: null });
-                      }}
-                      placeholder="Click Predict to auto-detect"
-                      className={`input-claude font-mono ${errors.hscode ? 'border-destructive' : ''}`}
-                    />
+                    <div className="flex-1">
+                      <HsCodeAutocomplete
+                        value={newProdHscode}
+                        onChange={(code) => {
+                          setNewProdHscode(code);
+                          if (errors.hscode) setErrors({ ...errors, hscode: null });
+                        }}
+                        error={errors.hscode}
+                        placeholder="Search HS code or click Predict"
+                      />
+                    </div>
                     <button
                       type="button"
                       onClick={handleSuggestHsCode}
@@ -1039,12 +1041,9 @@ export default function Exporter({ onNavigate, onLogout }) {
                     </button>
                   </div>
                   {!newProdName.trim() ? (
-                    <p className="text-[10px] text-muted-foreground mt-1">Enter a product name to auto-predict HS code or enter it manually.</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">Enter a product name to auto-predict HS code or search manually.</p>
                   ) : (
-                    <p className="text-[10px] text-muted-foreground mt-1">Tip: Click Predict to auto-detect HS code from official Indian tariff schedule.</p>
-                  )}
-                  {errors.hscode && (
-                    <p className="text-[11px] text-destructive font-medium mt-1">{errors.hscode}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">Tip: Search for HS code by name/code or click Predict for AI suggestion.</p>
                   )}
                   {/* HS Code Suggestions Dropdown */}
                   {hsCodeSuggestions.length > 0 && (

@@ -6,6 +6,7 @@ import {
   Calendar, Check, ArrowUpRight
 } from 'lucide-react';
 import { logisticsApi } from '../../services';
+import HsCodeAutocomplete from '../../components/HsCodeAutocomplete';
 
 export default function LogisticsPlannerView({ addToast, products = [], countries = [] }) {
   // 4 Core Workflow Stages
@@ -333,28 +334,22 @@ export default function LogisticsPlannerView({ addToast, products = [], countrie
                 )}
               </div>
 
-              {/* HS Code */}
+              {/* HS Code - L-7: Autocomplete */}
               <div className="space-y-1">
                 <label className="text-xs font-medium text-foreground block">
                   HS Code (ITC-HS) <span className="text-destructive">*</span>
                 </label>
-                <input
-                  type="text"
+                <HsCodeAutocomplete
                   value={formData.hsCode}
-                  onChange={e => {
-                    setFormData({ ...formData, hsCode: e.target.value });
+                  onChange={(code) => {
+                    setFormData({ ...formData, hsCode: code });
                     if (validationErrors.hsCode) {
                       setValidationErrors({ ...validationErrors, hsCode: null });
                     }
                   }}
-                  className={`input-claude font-mono w-full ${validationErrors.hsCode ? 'border-destructive focus:border-destructive' : ''}`}
-                  placeholder="e.g. 1006.30 or 0910.30"
+                  error={validationErrors.hsCode}
+                  placeholder="Search HS code or description (e.g., turmeric, 0910)"
                 />
-                {validationErrors.hsCode && (
-                  <p className="text-[11px] text-destructive font-medium mt-1 animate-fade-in">
-                    {validationErrors.hsCode}
-                  </p>
-                )}
               </div>
 
               {/* Origin Factory in India */}
