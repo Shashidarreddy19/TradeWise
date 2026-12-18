@@ -104,3 +104,21 @@ CBEC_AI_CONFERENCE_PAPER.tex
 DEPLOYMENT.md
 PROJECT_DOCUMENTATION.md
 RESEARCH_PAPER_DOCUMENTATION.md
+
+# ===== Binary, temporary & build output files =====
+*.pdf
+*.tex
+*.bib
+*.png
+*.jpg
+*.jpeg
+*_output.txt
+bibtex_output.txt
+compile_output.txt
+compile_output2.txt
+varun.py
+
+# Exceptions: Keep certain documentation images if in specific folders
+!docs/**/*.png
+!docs/**/*.jpg
+!.github/**/*.png
